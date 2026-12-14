@@ -13,6 +13,7 @@ import {
   progressCard,
   progressCardFixture,
 } from "./session-progress-card.test-support.tsx";
+import { progressCardHeadsUp, progressCardPresentation } from "./session-progress-card.ts";
 import type { ComposerProgressDisclosureContext } from "./session-progress-disclosure-binding.ts";
 
 const { mountCard, createContainer, render, transcriptCleanups } = progressCardFixture();
@@ -603,4 +604,36 @@ describe("renderSessionProgressCard", () => {
       expectOpen(card, false, 300);
     },
   );
+});
+
+describe("parallel in_progress steps", () => {
+  const card = {
+    sessionKey: "agent:main:main",
+    revision: 1,
+    updatedAt: NOW_MS,
+    steps: [
+      { step: "Inspect", status: "completed" as const },
+      { step: "Build", status: "in_progress" as const },
+      { step: "Review", status: "in_progress" as const },
+      { step: "Merge", status: "pending" as const },
+    ],
+  };
+
+  it("names every active step in the card and hovercard", () => {
+    expect(progressCardPresentation(card).stepLabel).toBe("Build + Review");
+    expect(progressCardHeadsUp(card)).toMatchObject({
+      status: "in_progress",
+      step: "Build + Review",
+      completed: 1,
+      total: 4,
+    });
+  });
+
+  it("counts active steps beyond the first two", () => {
+    const wide = {
+      ...card,
+      steps: [...card.steps, { step: "Document", status: "in_progress" as const }],
+    };
+    expect(progressCardPresentation(wide).stepLabel).toBe("Build + Review +1");
+  });
 });

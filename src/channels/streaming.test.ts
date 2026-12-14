@@ -215,6 +215,26 @@ it.each([
     ],
     expected: ["✅ 1/5 done", "▸ Active", "▢ Last"],
   },
+  {
+    maxLines: 3,
+    steps: [
+      step("Done", "completed"),
+      step("Build", "in_progress"),
+      step("Review", "in_progress"),
+      ...["Next", "Last"].map((name) => step(name)),
+    ],
+    expected: ["✅ 1/5 done", "▸ Build", "▸ Review"],
+  },
+  {
+    maxLines: 3,
+    steps: [
+      step("Next"),
+      step("Build", "in_progress"),
+      step("Review", "in_progress"),
+      step("Test", "in_progress"),
+    ],
+    expected: ["✅ 0/4 done", "▸ Build", "▸ Review"],
+  },
 ])(
   "keeps the summary and active step within $maxLines checklist lines",
   ({ maxLines, steps, expected }) => {

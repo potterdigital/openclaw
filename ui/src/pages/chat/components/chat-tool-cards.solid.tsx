@@ -17,6 +17,7 @@ import {
 import { resolveToolDisplayIdentity } from "../../../lib/chat/tool-display-identity.ts";
 import { liveToolDisplays } from "../../../lib/chat/tool-live-output.ts";
 import { pathDisplayName } from "../../../lib/path-display.ts";
+import { progressStepLabel } from "../../../lib/progress-step-label.ts";
 import { t, registerEnglishCatalog } from "../../../lib/reactive/i18n.ts";
 import { createParkedProjection } from "../../../lib/reactive/parked-projection.ts";
 import { projectSource } from "../../../lib/reactive/projection.ts";
@@ -73,7 +74,7 @@ function progressReceiptLabel(card: ToolCard, outcome: ToolCardOutcome) {
         : steps.length > 0
           ? t("sessionProgressCard.receipt.updated", {
               completed: String(completed),
-              current: current?.step ?? "",
+              current: current ? progressStepLabel(steps, current) : "",
               total: String(steps.length),
             })
           : markdown

@@ -29,7 +29,7 @@ The reminder does not override tool policy. `tools.updatePlan: false` or a match
 
 Both input fields are optional:
 
-- `plan`: up to 50 ordered steps. Each step has non-empty `step` text and a `status` of `pending`, `in_progress`, or `completed`. At most one step may be `in_progress`.
+- `plan`: up to 50 ordered steps. Each step has non-empty `step` text and a `status` of `pending`, `in_progress`, or `completed`. Mark every step that is actively running as `in_progress`; parallel work can have several.
 - `markdown`: a compact narrative about what happened, what is blocked, or what comes next. Use it when a glanceable note says more than the step list; do not repeat the plan in Markdown.
 
 For batch work with a known total, prefer a leading progress bar:
@@ -56,6 +56,21 @@ For genuinely sequential work, a checklist can show the current phase:
   "markdown": "The failure is isolated to session ownership. No blocker."
 }
 ```
+
+For parallel work, such as a builder and a reviewer started together, mark each running step `in_progress`:
+
+```json
+{
+  "plan": [
+    { "step": "Inspect the failing route", "status": "completed" },
+    { "step": "Build the fix", "status": "in_progress" },
+    { "step": "Review the design", "status": "in_progress" },
+    { "step": "Merge and verify", "status": "pending" }
+  ]
+}
+```
+
+The Control UI card, hovercard, and transcript receipt name the active steps together (for example, `Build the fix + Review the design`; beyond two, the rest are counted, as in `Build + Review +1`). Channel previews that shorten the checklist give active steps their lines before pending and completed ones.
 
 Every call is a replacement, not a patch. Omitting `markdown` removes the previous note; omitting `plan` removes the previous checklist.
 
@@ -121,14 +136,13 @@ Tests are running.
 - Live flow: running.
 ```
 
-Put one progress bar first and give it a short `aria-label` with its purpose and current/total values. The session hovercard shows a compact note and the current step; it omits progress bars. Other raw HTML is stripped by the Markdown sanitizer.
+Put one progress bar first and give it a short `aria-label` with its purpose and current/total values. The session hovercard shows a compact note and the current step, or every active step for parallel work; it omits progress bars. Other raw HTML is stripped by the Markdown sanitizer.
 
 ## Limits
 
 - Markdown: at most 8,192 UTF-8 bytes.
 - Plan: at most 50 steps.
 - Step text: non-empty and at most 512 UTF-8 bytes per step.
-- Active work: at most one `in_progress` step.
 
 The Gateway removes invisible Unicode and bidirectional control characters from Markdown and step text before storing the card.
 

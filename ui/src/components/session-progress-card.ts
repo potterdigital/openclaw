@@ -2,6 +2,7 @@ import type { ProgressCard, ProgressCardStep, SessionRunStatus } from "@openclaw
 import { asDateTimestampMs } from "@openclaw/normalization-core/number-coercion";
 import { t } from "../i18n/index.ts";
 import { registerSessionProgressEnglish } from "../i18n/locales/en-session-progress.ts";
+import { progressStepLabel } from "../lib/progress-step-label.ts";
 import type { SessionProgressCardRefreshState } from "../lib/session-progress-cards.ts";
 import type { SessionProgressCardRuntime } from "../lib/session-progress-runtime.ts";
 
@@ -112,7 +113,7 @@ export function progressCardHeadsUp(
     (staleForRun || (!hasActiveSubagentRun && (!hasActiveRun || sessionStatus === "done")))
       ? "paused"
       : step.status;
-  return { ...counts, status, step: step.step };
+  return { ...counts, status, step: progressStepLabel(card.steps, step) };
 }
 
 function currentProgressStep(steps: readonly ProgressCardStep[]): ProgressCardStep | undefined {
@@ -191,7 +192,9 @@ export function progressCardPresentation(
   const currentStep = currentProgressStep(steps);
   const currentPosition = Math.max(1, currentStep ? steps.indexOf(currentStep) + 1 : 0);
   const complete = steps.length > 0 && steps.every((step) => step.status === "completed");
-  const stepLabel = currentStep?.step ?? t("sessionProgressCard.noteLabel");
+  const stepLabel = currentStep
+    ? progressStepLabel(steps, currentStep)
+    : t("sessionProgressCard.noteLabel");
   const terminalOutcome = effectiveSessionStatus
     ? TERMINAL_RUN_OUTCOMES[effectiveSessionStatus]
     : undefined;

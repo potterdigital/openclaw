@@ -76,17 +76,27 @@ describe("progress_card tool", () => {
     expect(savedPlans).toEqual([true, false, false]);
   });
 
+  it("saves parallel in_progress steps", async () => {
+    const plan = [
+      { step: "Build", status: "in_progress" as const },
+      { step: "Review", status: "in_progress" as const },
+      { step: "Merge", status: "pending" as const },
+    ];
+    const callGateway = vi.spyOn(gateway, "callInProcessGatewayTool").mockResolvedValueOnce({
+      card: { sessionKey: "agent:main:main", steps: plan, revision: 1, updatedAt: 1 },
+    });
+    const tool = createProgressCardTool({ agentSessionKey: "agent:main:main" });
+
+    const result = await tool.execute("call-parallel", { plan });
+
+    expect(callGateway).toHaveBeenCalledWith("progressCard.put", {
+      sessionKey: "agent:main:main",
+      plan,
+    });
+    expect(result.details).toEqual({ revision: 1, steps: { completed: 0, total: 3 } });
+  });
+
   it.each([
-    {
-      name: "multiple active steps",
-      args: {
-        plan: [
-          { step: "One", status: "in_progress" },
-          { step: "Two", status: "in_progress" },
-        ],
-      },
-      message: "at most one in_progress",
-    },
     {
       name: "too many steps",
       args: {

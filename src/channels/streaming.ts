@@ -839,14 +839,15 @@ export function selectPlanChecklistSteps(
   }
   const availableSteps = Math.max(0, options.maxLines - 1);
   const pendingSteps = normalizedSteps.filter((entry) => entry.status !== "completed");
-  const activeStep =
-    availableSteps > 0 ? pendingSteps.find((entry) => entry.status === "in_progress") : undefined;
-  const pendingSlots = Math.max(0, availableSteps - (activeStep ? 1 : 0));
+  const activeSteps = pendingSteps
+    .filter((entry) => entry.status === "in_progress")
+    .slice(0, availableSteps);
+  const pendingSlots = Math.max(0, availableSteps - activeSteps.length);
   const pendingTail =
     pendingSlots === 0
       ? []
-      : pendingSteps.filter((entry) => entry !== activeStep).slice(-pendingSlots);
-  const visiblePending = [...(activeStep ? [activeStep] : []), ...pendingTail];
+      : pendingSteps.filter((entry) => !activeSteps.includes(entry)).slice(-pendingSlots);
+  const visiblePending = [...activeSteps, ...pendingTail];
   const completedSlots = Math.max(0, availableSteps - visiblePending.length);
   const recentCompleted =
     completedSlots > 0
